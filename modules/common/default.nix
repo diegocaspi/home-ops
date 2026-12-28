@@ -6,6 +6,8 @@
 {
   imports = [
     ./shell.nix
+    ./sops.nix
+    ./tailscale.nix
   ];
 
   nix = {

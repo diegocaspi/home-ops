@@ -1,4 +1,11 @@
 ---
+keys:
+  - &admin age1uufdnvkw0darvl867yuk58dd80k7yynag27r2au4vua9hc28y4zsal98g4
+  - &nova-1 age1eexut2ele0yqkxughjnd6wycnefgj385srmcvpkedu28ek64fudsu45zmf
+
 creation_rules:
-  - path_regex: secrets/.+\.sops\.yaml
-    age: age1uufdnvkw0darvl867yuk58dd80k7yynag27r2au4vua9hc28y4zsal98g4
+  - path_regex: secrets/.+\.sops\.yaml$
+    key_groups:
+      - age:
+          - *admin
+          - *nova-1
