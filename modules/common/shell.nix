@@ -41,7 +41,8 @@ let
     bleopt exec_errexit_mark=""
     bleopt exec_elapsed_mark=""
     bleopt exec_exit_mark=""
-    blehook/eval-after-load keymap_emacs 'bleopt keymap_emacs_mode_string_multiline=""'
+    bleopt term_cursor_external=6
+    blehook/eval-after-load keymap_emacs 'bleopt keymap_emacs_mode_string_multiline=""; ble-bind -m emacs --cursor 6'
 
     # Responsive inline autosuggestions & completion menu
     bleopt complete_auto_delay=50
