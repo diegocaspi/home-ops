@@ -37,6 +37,7 @@ in
       config.services.tailscale.package
       pkgs.bash
       pkgs.coreutils
+      pkgs.gh
       pkgs.git
       pkgs.openssh
       pkgs.ripgrep

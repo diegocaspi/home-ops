@@ -5,6 +5,7 @@
 
 {
   imports = [
+    ./github.nix
     ./rex.nix
     ./shell.nix
     ./sops.nix
