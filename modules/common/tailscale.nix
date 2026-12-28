@@ -18,6 +18,10 @@
     };
     extraUpFlags = [
       "--advertise-tags=tag:homelab"
+      "--ssh"
+    ];
+    extraSetFlags = [
+      "--ssh"
     ];
   };
 
