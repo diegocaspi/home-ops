@@ -1,6 +1,6 @@
 # Homelab NixOS operations for Turing Pi 2 (Turing RK1)
 
-node1_host := "diegocaspi@192.168.2.144"
+node1_host := "diegocaspi@nova-1"
 
 # List available recipes
 default:
