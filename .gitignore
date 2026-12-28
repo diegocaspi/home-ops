@@ -3,23 +3,11 @@
 ._*
 .Spotlight-V100
 .Trashes
-ehthumbs.db
-Thumbs.db
-vendor/
-node_modules/
 tmp/
-
-**/.terraform
-**/.terraform.*
-**/terraform.tfstate*
-
-.devenv*
-.dirnev
-
-talos/clusterconfig
-
+result
+result-*
 .env
 
-# Terragrunt cache files
-**/.terragrunt-cache/
-**/.terraform-cache*
+# Leftover local files from archived nova-k8s cluster (if not yet removed)
+talos/
+terraform/

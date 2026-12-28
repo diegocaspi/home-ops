@@ -1,72 +1,31 @@
 # home-ops
 
-`home-ops` is a production-style operations repository for the `nova` homelab Kubernetes cluster.
+Declarative NixOS configurations for the Turing Pi 2 homelab (Turing RK1 / Rockchip RK3588 nodes).
 
-The repository manages Talos node configuration, cluster bootstrap, GitOps reconciliation, secret integration, lifecycle maintenance, and operational documentation for `nova`.
+> The previous Talos + Flux Kubernetes cluster (`nova`) is archived at git tag `archive/nova-k8s`.
 
-## Architecture
+## Hardware Topology
 
-`home-ops` uses a monorepo adaptation of the Flux D2 reference architecture. Desired state is tracked in Git, packaged by GitHub Actions as a signed OCI artifact in GHCR, and reconciled by Flux from that artifact instead of directly from Git.
+| Slot | Hostname | IP | Hardware | RAM | Storage | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| Node 1 | `nova-1` | `192.168.2.144` | Turing RK1 (RK3588, `aarch64`) | 16 GB | 31 GB eMMC (U-Boot) + 500 GB NVMe (NixOS) | Active |
+| Node 2 | — | — | Turing RK1 (RK3588, `aarch64`) | 32 GB | 31 GB eMMC + 500 GB NVMe | Idle (powered off) |
 
-```mermaid
-graph TB
-    repo["home-ops repository"]
-    actions["GitHub Actions\npush signed OCI artifact"]
-    artifact["GHCR OCI artifact\nghcr.io/diegocaspi/home-ops"]
-    talos["Talos config\ntalos/talconfig.yaml"]
-    bootstrap["Terraform/OpenTofu bootstrap\nCilium + Flux Operator + FluxInstance"]
-    flux["Flux on nova\nreconciles clusters/nova"]
-    tenants["ResourceSets\ncreate tenant reconciliation"]
-    payload["infrastructure and apps paths\nfrom the same artifact"]
+## Repository Structure
 
-    repo --> actions --> artifact
-    talos --> bootstrap
-    bootstrap --> flux
-    artifact --> flux --> tenants --> payload
-```
+- `flake.nix`: Flake entrypoint (`nixosConfigurations.nova-1`, `nixos-26.11`).
+- `modules/hardware/turing-rk1.nix`: Shared Turing RK1 (RK3588) hardware, mainline kernel, DTB, serial console, and U-Boot EFI settings.
+- `modules/common/`: Base NixOS configuration (Nix settings, SSH, user, firewall, CLI packages).
+- `hosts/nova-1/`: Host-specific configuration and NVMe filesystem layout for Node 1.
+- `scripts/install-nvme.sh`: One-time NVMe partitioning and `nixos-install` bootstrap helper run from Armbian on Node 1.
 
-See `docs/architecture.md` for the D2 mapping and how the repository layers fit together.
+## Day-2 Workflow
 
-## Repository Map
-
-`talos/` defines the `nova` node topology, generated Talos configs, and Talos operation recipes.
-
-`terraform/` contains the OpenTofu/Terraform bootstrap module that installs Flux Operator resources, Cilium prerequisites, runtime information, and initial secrets.
-
-`kubernetes/` is the GitOps payload published to GHCR. The active cluster entrypoint is `kubernetes/clusters/nova/`, tenant wiring lives in `kubernetes/tenants/`, platform services live in `kubernetes/infrastructure/`, and application workloads live in `kubernetes/apps/`.
-
-`kubernetes/clusters/update/` supports lifecycle maintenance automation. It is not an operated homelab cluster.
-
-`docs/` contains operator-focused documentation. `CONTEXT.md` defines the project language used across the repo.
-
-## Quick Start
-
-Install the toolchain with `mise install`. The pinned tools live in `.mise.toml`.
-
-Use `just --list` to see available recipes.
-
-Common entrypoints:
-
-- `hack/validate.sh -d kubernetes`
-- `just talos gen`
-- `just talos apply`
-- `just talos kubeconfig`
-- `OCI_TOKEN=... ONEPASSWORD_TOKEN=... just terraform bootstrap-nova`
-
-## Documentation
-
-- `CONTEXT.md`: glossary for project-specific language.
-- `docs/architecture.md`: architecture, Flux D2 mapping, and repository layers.
-- `docs/bootstrap.md`: bootstrap model, prerequisites, command, and expected outcome.
-- `docs/operations.md`: routine operator workflows and validation expectations.
-- `docs/gitops.md`: OCI artifact publishing, Flux reconciliation, tenants, and lifecycle maintenance.
-- `docs/secrets.md`: secret boundaries and the Kubernetes-side secret contract.
-- `docs/recovery.md`: non-destructive recovery checks and escalation paths.
-- `docs/reference.md`: current mutable facts with source files.
-- `docs/adr/`: architecture decision records.
-
-## References
-
-- [Flux D2 Reference Architecture](https://github.com/controlplaneio-fluxcd/distribution/tree/main/docs)
-- [Flux Operator](https://github.com/controlplaneio-fluxcd/flux-operator)
-- [Flux OCIRepository](https://fluxcd.io/flux/components/source/ocirepositories/)
+- From Node 1 directly:
+  ```bash
+  git pull && sudo nixos-rebuild switch --flake .#nova-1
+  ```
+- Remotely from macOS (with Nix installed):
+  ```bash
+  just rebuild-nova-1
+  ```
