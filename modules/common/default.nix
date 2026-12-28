@@ -5,6 +5,7 @@
 
 {
   imports = [
+    ./rex.nix
     ./shell.nix
     ./sops.nix
     ./tailscale.nix

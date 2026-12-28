@@ -7,6 +7,7 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
   };
 
   outputs =
@@ -14,6 +15,7 @@
       self,
       nixpkgs,
       sops-nix,
+      rex,
       ...
     }:
     {
@@ -23,6 +25,7 @@
           specialArgs = { inherit self; };
           modules = [
             sops-nix.nixosModules.sops
+            rex.nixosModules.default
             ./modules/common
             ./modules/hardware/turing-rk1.nix
             ./hosts/nova-1
