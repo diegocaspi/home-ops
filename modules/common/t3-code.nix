@@ -7,6 +7,7 @@
 
 let
   t3Code = pkgs.callPackage ../../packages/t3-code.nix { };
+  tailscaleBin = lib.getExe config.services.tailscale.package;
   t3Port = 3773;
 in
 {
@@ -26,16 +27,9 @@ in
   ];
 
   systemd.services.t3-code = {
-    description = "T3 Code headless server over Tailscale Serve";
-    after = [
-      "network-online.target"
-      "tailscaled.service"
-      "tailscaled-autoconnect.service"
-    ];
-    wants = [
-      "network-online.target"
-      "tailscaled.service"
-    ];
+    description = "T3 Code headless server";
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
     wantedBy = [ "multi-user.target" ];
 
     path = [
@@ -62,7 +56,6 @@ in
       User = "diegocaspi";
       Group = "users";
       WorkingDirectory = "/home/diegocaspi";
-      ExecStartPre = "${lib.getExe config.services.tailscale.package} wait";
       ExecStart = lib.escapeShellArgs [
         "${t3Code}/bin/t3"
         "serve"
@@ -71,13 +64,50 @@ in
         "--port"
         (toString t3Port)
         "--no-browser"
-        "--tailscale-serve"
-        "--tailscale-serve-port"
-        (toString t3Port)
       ];
       Restart = "on-failure";
       RestartSec = 5;
       OOMScoreAdjust = -500;
+    };
+  };
+
+  # Tailscale requires root to modify Serve config when Unix-socket rules
+  # (such as Rex's) are present; manage port 3773 in a dedicated unit just like
+  # rex-tailscale-serve.service.
+  systemd.services.t3-code-tailscale-serve = {
+    description = "T3 Code Tailscale Serve";
+    after = [
+      "tailscaled.service"
+      "t3-code.service"
+    ];
+    requires = [
+      "tailscaled.service"
+      "t3-code.service"
+    ];
+    wantedBy = [ "multi-user.target" ];
+
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStartPre = lib.escapeShellArgs [
+        tailscaleBin
+        "wait"
+      ];
+      ExecStart = lib.escapeShellArgs [
+        tailscaleBin
+        "serve"
+        "--bg"
+        "--https=${toString t3Port}"
+        "http://127.0.0.1:${toString t3Port}"
+      ];
+      ExecStop = lib.escapeShellArgs [
+        tailscaleBin
+        "serve"
+        "--https=${toString t3Port}"
+        "off"
+      ];
+      Restart = "on-failure";
+      RestartSec = 5;
     };
   };
 }
