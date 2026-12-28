@@ -8,6 +8,7 @@
     ./rex.nix
     ./shell.nix
     ./sops.nix
+    ./t3-code.nix
     ./tailscale.nix
   ];
 

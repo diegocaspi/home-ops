@@ -22,6 +22,7 @@
     ];
     extraSetFlags = [
       "--ssh"
+      "--operator=diegocaspi"
     ];
   };
 
