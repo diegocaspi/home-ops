@@ -4,6 +4,10 @@
 }:
 
 {
+  imports = [
+    ./shell.nix
+  ];
+
   nix = {
     settings = {
       experimental-features = [
@@ -57,7 +61,6 @@
   environment.systemPackages = with pkgs; [
     btop
     curl
-    git
     gptfdisk
     htop
     jq
