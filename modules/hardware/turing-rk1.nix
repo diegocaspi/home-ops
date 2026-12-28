@@ -23,16 +23,11 @@
     "console=tty0"
   ];
 
-  # Ensure PCIe Gen3 NVMe, eMMC, and onboard GbE drivers are available in stage-1
+  # PCIe DW host (CONFIG_PCIE_ROCKCHIP_DW_HOST), PCIe3 PHY, and eMMC controllers
+  # are built into the arm64 mainline kernel (=y). Only loadable modules belong here.
   boot.initrd.availableKernelModules = [
     "nvme"
-    "pcie_dw_rockchip"
-    "phy_rockchip_snps_pcie3"
     "phy_rockchip_naneng_combphy"
-    "dw_mmc_rockchip"
-    "sdhci_dwcmshc"
-    "stmmac_platform"
-    "dwmac_rk"
   ];
 
   # U-Boot EFI lives in raw sectors on eMMC (mmcblk0) and boots EFI/BOOT/BOOTAA64.EFI
