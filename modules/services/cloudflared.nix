@@ -179,7 +179,8 @@ in
           lib.types.submodule {
             options = {
               upstream = lib.mkOption {
-                type = lib.types.str;
+                type = lib.types.nullOr lib.types.str;
+                default = null;
                 description = "Upstream address passed to Caddy reverse_proxy (e.g. http://127.0.0.1:3000).";
               };
               extraConfig = lib.mkOption {
@@ -255,7 +256,7 @@ in
           lib.nameValuePair "http://${host}:${portStr}" {
             extraConfig = ''
               bind 127.0.0.1
-              reverse_proxy ${route.upstream}
+              ${lib.optionalString (route.upstream != null) "reverse_proxy ${route.upstream}"}
               ${route.extraConfig}
             '';
           }
