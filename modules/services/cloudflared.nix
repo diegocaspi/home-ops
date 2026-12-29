@@ -72,7 +72,8 @@ let
         page = 1
         while True:
             query = urllib.parse.urlencode({"page": page, "per_page": 100})
-            body = cf_request(token, "GET", f"/zones/{zone_id}/dns_records?{query}")
+            path = f"/zones/{zone_id}/dns_records?{query}"
+            body = cf_request(token, "GET", path)
             records.extend(body.get("result") or [])
             info = body.get("result_info") or {}
             if page >= int(info.get("total_pages") or 1):
@@ -83,7 +84,8 @@ let
 
     def main():
         hosts_path = pathlib.Path(sys.argv[1])
-        desired_hosts = sorted(set(h.lower().rstrip(".") for h in json.loads(hosts_path.read_text())))
+        raw_hosts = json.loads(hosts_path.read_text())
+        desired_hosts = sorted({h.lower().rstrip(".") for h in raw_hosts})
 
         zone_id = read_cred("zone_id")
         token = read_cred("dns_api_token")
@@ -119,7 +121,8 @@ let
                 or not rec.get("proxied")
                 or rec.get("comment") != MANAGED_COMMENT
             ):
-                cf_request(token, "PUT", f"/zones/{zone_id}/dns_records/{rec['id']}", payload)
+                rec_path = f"/zones/{zone_id}/dns_records/{rec['id']}"
+                cf_request(token, "PUT", rec_path, payload)
                 print(f"UPDATED  CNAME {host} -> {target}")
                 updated += 1
             else:
@@ -131,13 +134,15 @@ let
                 and rec.get("comment") == MANAGED_COMMENT
                 and rec["name"].lower() not in desired_set
             ):
-                cf_request(token, "DELETE", f"/zones/{zone_id}/dns_records/{rec['id']}")
+                rec_path = f"/zones/{zone_id}/dns_records/{rec['id']}"
+                cf_request(token, "DELETE", rec_path)
                 print(f"DELETED  CNAME {rec['name']}")
                 deleted += 1
 
         print(
             f"DNS sync complete: desired={len(desired_hosts)} "
-            f"created={created} updated={updated} deleted={deleted} unchanged={unchanged}"
+            f"created={created} updated={updated} "
+            f"deleted={deleted} unchanged={unchanged}"
         )
 
 
