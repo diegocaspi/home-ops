@@ -1,14 +1,24 @@
 {
+  nixpkgs-unstable,
+  pkgs,
   ...
 }:
 
+let
+  pkgsUnstable = nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+in
 {
+  # Use the matching Immich v4.x NixOS module + package from nixos-unstable
+  disabledModules = [ "services/web-apps/immich.nix" ];
+  imports = [ "${nixpkgs-unstable}/nixos/modules/services/web-apps/immich.nix" ];
+
   # Match existing UID/GID 3000 ownership on TrueNAS main/media/immich_library
   users.users.immich.uid = 3000;
   users.groups.immich.gid = 3000;
 
   services.immich = {
     enable = true;
+    package = pkgsUnstable.immich;
     # Listen on all interfaces with firewall closed on LAN:
     # - 127.0.0.1:2283 is served by Caddy -> Cloudflare Tunnel (photos.dcaspi.dev)
     # - tailscale0:2283 is reachable directly over Tailscale for large uploads
