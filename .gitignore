@@ -7,6 +7,10 @@ tmp/
 result
 result-*
 .env
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+*.auto.tfvars
 
 # Leftover local files from archived nova-k8s cluster (if not yet removed)
 talos/
