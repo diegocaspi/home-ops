@@ -29,7 +29,8 @@
         listen_addr = "127.0.0.1:5555";
         ssh_listen_addr = "[::]:2222";
       };
-      git.object_format = "sha256";
+      # Nix's libgit2 flake fetcher requires sha1 object format
+      git.object_format = "sha1";
       atproto.plc_directory = "https://plc.directory";
       lfs.store_path = "/mnt/nas/tangled/lfs";
       contact.email = "diego.caspi@proton.me";
