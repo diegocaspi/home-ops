@@ -11,6 +11,7 @@
       url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    tangled.url = "git+https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is";
   };
 
   outputs =
@@ -19,6 +20,7 @@
       nixpkgs,
       sops-nix,
       rex,
+      tangled,
       ...
     }:
     {
@@ -29,6 +31,7 @@
           modules = [
             sops-nix.nixosModules.sops
             rex.nixosModules.default
+            tangled.nixosModules.knot-rs
             ./modules/common
             ./modules/hardware/turing-rk1.nix
             ./hosts/nova-1
