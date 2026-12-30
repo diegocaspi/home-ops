@@ -65,3 +65,34 @@ truenas-plan:
 # Apply TrueNAS ZFS datasets, NFS shares, and snapshot tasks
 truenas-apply:
     @just _truenas-tofu apply
+
+# Run OpenTofu against infra/unifi with R2 & UniFi secrets decrypted via SOPS
+[private]
+[positional-arguments]
+_unifi-tofu *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export SOPS_AGE_KEY_FILE="${SOPS_AGE_KEY_FILE:-$HOME/.config/sops/age/keys.txt}"
+    R2_ACCOUNT_ID="$(sops -d --extract '["r2_account_id"]' secrets/tofu.sops.yaml)"
+    export AWS_ACCESS_KEY_ID="$(sops -d --extract '["r2_access_key_id"]' secrets/tofu.sops.yaml)"
+    export AWS_SECRET_ACCESS_KEY="$(sops -d --extract '["r2_secret_access_key"]' secrets/tofu.sops.yaml)"
+    export UNIFI_API="$(sops -d --extract '["unifi_api_url"]' secrets/tofu.sops.yaml)"
+    export UNIFI_API_KEY="$(sops -d --extract '["unifi_api_key"]' secrets/tofu.sops.yaml)"
+    cd infra/unifi
+    if [[ "${1:-}" == "init" ]]; then
+      shift
+      exec tofu init -backend-config="endpoints={s3=\"https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com\"}" "$@"
+    fi
+    exec tofu "$@"
+
+# Initialize OpenTofu for UniFi (Cloudflare R2 remote state)
+unifi-init:
+    @just _unifi-tofu init
+
+# Plan UniFi firewall policies and local DNS records
+unifi-plan:
+    @just _unifi-tofu plan
+
+# Apply UniFi firewall policies and local DNS records
+unifi-apply:
+    @just _unifi-tofu apply
