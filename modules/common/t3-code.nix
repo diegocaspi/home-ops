@@ -2,11 +2,13 @@
   config,
   lib,
   pkgs,
+  tangled,
   ...
 }:
 
 let
   t3Code = pkgs.callPackage ../../packages/t3-code.nix { };
+  tangledCli = tangled.packages.${pkgs.stdenv.hostPlatform.system}.cli;
   tailscaleBin = lib.getExe config.services.tailscale.package;
   t3Port = 3773;
 in
@@ -43,6 +45,7 @@ in
       pkgs.ripgrep
       pkgs.fd
       pkgs.nix
+      tangledCli
       "/run/current-system/sw"
     ];
 

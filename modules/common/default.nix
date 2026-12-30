@@ -11,6 +11,7 @@
     ./sops.nix
     ./t3-code.nix
     ./tailscale.nix
+    ./tangled-cli.nix
   ];
 
   nix = {
