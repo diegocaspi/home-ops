@@ -6,6 +6,7 @@
   imports = [
     ./hardware-configuration.nix
     ../../modules/services/cloudflared.nix
+    ../../modules/services/immich.nix
     ../../modules/services/nas-storage.nix
     ../../modules/services/tangled-knot.nix
   ];

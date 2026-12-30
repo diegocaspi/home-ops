@@ -29,4 +29,10 @@ in
     fsType = "nfs";
     options = nfsOptions;
   };
+
+  fileSystems."/mnt/nas/immich" = {
+    device = "${nasIp}:/mnt/main/media/immich_library";
+    fsType = "nfs";
+    options = nfsOptions;
+  };
 }

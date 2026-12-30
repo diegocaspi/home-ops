@@ -70,3 +70,48 @@ resource "truenas_periodic_snapshot_task" "tangled_daily" {
     dow    = "*"
   }
 }
+
+# ── Immich ────────────────────────────────────────────────────────────────────
+
+resource "truenas_dataset" "immich_library" {
+  name        = "${local.pool}/media/immich_library"
+  recordsize  = "128K"
+  compression = "lz4"
+  atime       = "OFF"
+  comments    = "Immich media library (${local.managed_comment})"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "truenas_snapshot" "immich_pre_migration" {
+  dataset = truenas_dataset.immich_library.name
+  name    = "pre-nixos-migration"
+}
+
+resource "truenas_nfs_share" "immich_library" {
+  path          = truenas_dataset.immich_library.mountpoint
+  comment       = "nova-1 Immich media library (${local.managed_comment})"
+  enabled       = true
+  hosts         = [local.nova1_ip]
+  maproot_user  = "root"
+  maproot_group = "root"
+}
+
+resource "truenas_periodic_snapshot_task" "immich_daily" {
+  dataset        = truenas_dataset.immich_library.name
+  recursive      = false
+  lifetime_value = 30
+  lifetime_unit  = "DAY"
+  naming_schema  = "homelab-%Y-%m-%d_%H-%M"
+  enabled        = true
+
+  schedule = {
+    minute = "30"
+    hour   = "3"
+    dom    = "*"
+    month  = "*"
+    dow    = "*"
+  }
+}
